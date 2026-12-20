@@ -1,5 +1,14 @@
-import SignUpScreen from '@/components/SignUpScreen';
+﻿import { useState } from 'react';
 
-export default function HomeScreen() {
-  return <SignUpScreen />;
+import AuthScreen from '@/components/AuthScreen';
+import HomeScreen from '@/components/HomeScreen';
+
+export default function Index() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+
+  if (!isLoggedIn) {
+    return <AuthScreen onAuthDone={() => setIsLoggedIn(true)} />;
+  }
+
+  return <HomeScreen />;
 }
