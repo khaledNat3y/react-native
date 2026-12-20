@@ -173,7 +173,6 @@ export default function SignUpScreen({ onSignUp, onLogInPress }: SignUpScreenPro
     const [errors, setErrors] = useState<FormErrors>({});
     const [formError, setFormError] = useState<string | null>(null);
     const [submitting, setSubmitting] = useState(false);
-    const [submitted, setSubmitted] = useState(false);
 
     const updateField = (field: Field, value: string) => {
         setValues((current) => ({ ...current, [field]: value }));
@@ -205,7 +204,6 @@ export default function SignUpScreen({ onSignUp, onLogInPress }: SignUpScreenPro
                 email: values.email.trim().toLowerCase(),
                 password: values.password,
             });
-            setSubmitted(true);
         } catch (error) {
             setFormError(
                 error instanceof Error ? error.message : 'Something went wrong. Please try again.'
@@ -214,15 +212,6 @@ export default function SignUpScreen({ onSignUp, onLogInPress }: SignUpScreenPro
             setSubmitting(false);
         }
     };
-
-    const handleReset = () => {
-        setValues(EMPTY_VALUES);
-        setErrors({});
-        setFormError(null);
-        setSubmitted(false);
-    };
-
-    const firstName = values.name.trim().split(/\s+/)[0] || 'friend';
 
     const contentPadding = Platform.select({
         web: {
@@ -235,8 +224,6 @@ export default function SignUpScreen({ onSignUp, onLogInPress }: SignUpScreenPro
         },
     });
 
-    const goldGradient = [theme.accentGradientStart, theme.accentGradientEnd] as const;
-
     return (
         <KeyboardAvoidingView
             style={[styles.screen, { backgroundColor: theme.background }]}
@@ -248,184 +235,150 @@ export default function SignUpScreen({ onSignUp, onLogInPress }: SignUpScreenPro
 
             <ScrollView
                 style={styles.scrollView}
-                contentContainerStyle={[styles.content, contentPadding, submitted && styles.contentCentered]}
+                contentContainerStyle={[styles.content, contentPadding]}
                 keyboardShouldPersistTaps="handled"
                 showsVerticalScrollIndicator={false}>
-                {submitted ? (
-                    <View style={styles.container}>
-                        <View
-                            style={[
-                                styles.card,
-                                styles.successCard,
-                                { backgroundColor: theme.surface, borderColor: theme.border },
-                            ]}>
-                            <LinearGradient
-                                colors={goldGradient}
-                                start={{ x: 0, y: 0 }}
-                                end={{ x: 1, y: 1 }}
-                                style={styles.successIcon}>
-                                <ThemedText style={[styles.successCheck, { color: theme.accentText }]}>
-                                    ✓
-                                </ThemedText>
-                            </LinearGradient>
-
+                <View style={styles.container}>
+                    <View style={styles.header}>
+                        <ThemedText
+                            style={[styles.title, { color: theme.text, fontFamily: Fonts.serif }]}>
+                            Create your profile
                             <ThemedText
-                                style={[styles.successTitle, { color: theme.text, fontFamily: Fonts.serif }]}>
-                                You&apos;re all set.
+                                style={[
+                                    styles.title,
+                                    { color: theme.accentStrong, fontFamily: Fonts.serif },
+                                ]}>
+                                .
                             </ThemedText>
+                        </ThemedText>
 
-                            <ThemedText style={[styles.successCopy, { color: theme.textSecondary }]}>
-                                Welcome, {firstName}. Your profile is ready whenever you are.
-                            </ThemedText>
-
-                            <GoldButton label="Create another account" onPress={handleReset} />
-                        </View>
+                        <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
+                            A few details, then you&apos;re in. It takes less than a minute.
+                        </ThemedText>
                     </View>
-                ) : (
-                    <View style={styles.container}>
-                        <View style={styles.header}>
 
+                    <View
+                        style={[
+                            styles.card,
+                            { backgroundColor: theme.surface, borderColor: theme.border },
+                        ]}>
+                        <View style={styles.form}>
+                            <TextField
+                                label="Full name"
+                                placeholder="Khaled Nat3y"
+                                value={values.name}
+                                onChangeText={(text) => updateField('name', text)}
+                                error={errors.name}
+                                editable={!submitting}
+                                autoCapitalize="words"
+                                autoComplete="name"
+                                textContentType="name"
+                                returnKeyType="next"
+                                onSubmitEditing={() => emailRef.current?.focus()}
+                            />
 
-                            <ThemedText
-                                style={[styles.title, { color: theme.text, fontFamily: Fonts.serif }]}>
-                                Create your profile
-                                <ThemedText
-                                    style={[
-                                        styles.title,
-                                        { color: theme.accentStrong, fontFamily: Fonts.serif },
-                                    ]}>
-                                    .
-                                </ThemedText>
-                            </ThemedText>
+                            <TextField
+                                inputRef={emailRef}
+                                label="Email"
+                                placeholder="you@example.com"
+                                value={values.email}
+                                onChangeText={(text) => updateField('email', text)}
+                                error={errors.email}
+                                editable={!submitting}
+                                keyboardType="email-address"
+                                autoCapitalize="none"
+                                autoCorrect={false}
+                                autoComplete="email"
+                                textContentType="emailAddress"
+                                returnKeyType="next"
+                                onSubmitEditing={() => passwordRef.current?.focus()}
+                            />
 
-                            <ThemedText style={[styles.subtitle, { color: theme.textSecondary }]}>
-                                A few details, then you&apos;re in. It takes less than a minute.
-                            </ThemedText>
-                        </View>
-
-                        <View
-                            style={[
-                                styles.card,
-                                { backgroundColor: theme.surface, borderColor: theme.border },
-                            ]}>
-                            <View style={styles.form}>
+                            <View style={styles.fieldGroup}>
                                 <TextField
-                                    label="Full name"
-                                    placeholder="Khaled Nat3y"
-                                    value={values.name}
-                                    onChangeText={(text) => updateField('name', text)}
-                                    error={errors.name}
-                                    editable={!submitting}
-                                    autoCapitalize="words"
-                                    autoComplete="name"
-                                    textContentType="name"
-                                    returnKeyType="next"
-                                    onSubmitEditing={() => emailRef.current?.focus()}
-                                />
-
-                                <TextField
-                                    inputRef={emailRef}
-                                    label="Email"
-                                    placeholder="you@example.com"
-                                    value={values.email}
-                                    onChangeText={(text) => updateField('email', text)}
-                                    error={errors.email}
-                                    editable={!submitting}
-                                    keyboardType="email-address"
-                                    autoCapitalize="none"
-                                    autoCorrect={false}
-                                    autoComplete="email"
-                                    textContentType="emailAddress"
-                                    returnKeyType="next"
-                                    onSubmitEditing={() => passwordRef.current?.focus()}
-                                />
-
-                                <View style={styles.fieldGroup}>
-                                    <TextField
-                                        inputRef={passwordRef}
-                                        label="Password"
-                                        placeholder="Create a password"
-                                        value={values.password}
-                                        onChangeText={(text) => updateField('password', text)}
-                                        error={errors.password}
-                                        hint={
-                                            values.password ? undefined : 'Use 8+ characters with a number or symbol.'
-                                        }
-                                        secure
-                                        editable={!submitting}
-                                        autoCapitalize="none"
-                                        autoCorrect={false}
-                                        autoComplete="new-password"
-                                        textContentType="newPassword"
-                                        returnKeyType="next"
-                                        onSubmitEditing={() => confirmPasswordRef.current?.focus()}
-                                    />
-
-                                    {values.password ? <PasswordStrength password={values.password} /> : null}
-                                </View>
-
-                                <TextField
-                                    inputRef={confirmPasswordRef}
-                                    label="Confirm password"
-                                    placeholder="Repeat your password"
-                                    value={values.confirmPassword}
-                                    onChangeText={(text) => updateField('confirmPassword', text)}
-                                    error={errors.confirmPassword}
+                                    inputRef={passwordRef}
+                                    label="Password"
+                                    placeholder="Create a password"
+                                    value={values.password}
+                                    onChangeText={(text) => updateField('password', text)}
+                                    error={errors.password}
+                                    hint={
+                                        values.password ? undefined : 'Use 8+ characters with a number or symbol.'
+                                    }
                                     secure
                                     editable={!submitting}
                                     autoCapitalize="none"
                                     autoCorrect={false}
                                     autoComplete="new-password"
                                     textContentType="newPassword"
-                                    returnKeyType="done"
-                                    onSubmitEditing={handleSubmit}
+                                    returnKeyType="next"
+                                    onSubmitEditing={() => confirmPasswordRef.current?.focus()}
                                 />
 
-                                {formError ? (
-                                    <View
-                                        accessibilityRole="alert"
-                                        accessibilityLiveRegion="polite"
-                                        style={[styles.formError, { backgroundColor: theme.dangerSoft }]}>
-                                        <ThemedText type="small" style={{ color: theme.danger }}>
-                                            {formError}
-                                        </ThemedText>
-                                    </View>
-                                ) : null}
+                                {values.password ? <PasswordStrength password={values.password} /> : null}
+                            </View>
 
-                                <GoldButton label="Create account" onPress={handleSubmit} loading={submitting} />
+                            <TextField
+                                inputRef={confirmPasswordRef}
+                                label="Confirm password"
+                                placeholder="Repeat your password"
+                                value={values.confirmPassword}
+                                onChangeText={(text) => updateField('confirmPassword', text)}
+                                error={errors.confirmPassword}
+                                secure
+                                editable={!submitting}
+                                autoCapitalize="none"
+                                autoCorrect={false}
+                                autoComplete="new-password"
+                                textContentType="newPassword"
+                                returnKeyType="done"
+                                onSubmitEditing={handleSubmit}
+                            />
 
-                                <View style={styles.noteRow}>
-                                    <View style={[styles.noteDot, { backgroundColor: theme.accent }]} />
-                                    <ThemedText type="small" themeColor="textSecondary">
-                                        No spam. Your details stay private.
+                            {formError ? (
+                                <View
+                                    accessibilityRole="alert"
+                                    accessibilityLiveRegion="polite"
+                                    style={[styles.formError, { backgroundColor: theme.dangerSoft }]}>
+                                    <ThemedText type="small" style={{ color: theme.danger }}>
+                                        {formError}
                                     </ThemedText>
                                 </View>
+                            ) : null}
+
+                            <GoldButton label="Create account" onPress={handleSubmit} loading={submitting} />
+
+                            <View style={styles.noteRow}>
+                                <View style={[styles.noteDot, { backgroundColor: theme.accent }]} />
+                                <ThemedText type="small" themeColor="textSecondary">
+                                    No spam. Your details stay private.
+                                </ThemedText>
                             </View>
                         </View>
+                    </View>
 
-                        <View style={styles.footer}>
-                            <ThemedText type="small" themeColor="textSecondary">
-                                Already have an account?
-                            </ThemedText>
+                    <View style={styles.footer}>
+                        <ThemedText type="small" themeColor="textSecondary">
+                            Already have an account?
+                        </ThemedText>
 
-                            {onLogInPress ? (
-                                <Pressable
-                                    accessibilityRole="link"
-                                    onPress={onLogInPress}
-                                    hitSlop={8}
-                                    style={({ pressed }) => pressed && styles.pressed}>
-                                    <ThemedText type="smallBold" style={{ color: theme.accentStrong }}>
-                                        Sign in
-                                    </ThemedText>
-                                </Pressable>
-                            ) : (
+                        {onLogInPress ? (
+                            <Pressable
+                                accessibilityRole="link"
+                                onPress={onLogInPress}
+                                hitSlop={8}
+                                style={({ pressed }) => pressed && styles.pressed}>
                                 <ThemedText type="smallBold" style={{ color: theme.accentStrong }}>
                                     Sign in
                                 </ThemedText>
-                            )}
-                        </View>
+                            </Pressable>
+                        ) : (
+                            <ThemedText type="smallBold" style={{ color: theme.accentStrong }}>
+                                Sign in
+                            </ThemedText>
+                        )}
                     </View>
-                )}
+                </View>
             </ScrollView>
         </KeyboardAvoidingView>
     );
